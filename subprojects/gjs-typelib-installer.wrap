@@ -5,5 +5,5 @@
 [wrap-git]
 url = https://github.com/ddterm/gjs-typelib-installer.git
 # renovate-digest: datasource=github-digest depName=ddterm/gjs-typelib-installer currentValue=main
-revision = e4fc83b02edd40b2b58795be479c62d58301df41
+revision = 86044c1f5482bfa00bbbd5a02b0d23c234d1174b
 depth = 1
