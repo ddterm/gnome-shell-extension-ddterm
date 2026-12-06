@@ -514,7 +514,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     container:
-      image: ghcr.io/archlinux/archlinux:base-devel-20261122.0.629676@sha256:0d3b5653d0bd5dcd1785f9d95ebff52900f6f9be82f9c4ed1945f163c0d9d5b9
+      image: ghcr.io/archlinux/archlinux:base-devel-20261206.0.635158@sha256:c5474462a258e6887683fe34a00c27b5eb3af612a66280879a62802e7c56e075
       options: --privileged --tmpfs /run
 
     steps:
@@ -601,7 +601,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     container:
-      image: ghcr.io/archlinux/archlinux:base-devel-20261122.0.629676@sha256:0d3b5653d0bd5dcd1785f9d95ebff52900f6f9be82f9c4ed1945f163c0d9d5b9
+      image: ghcr.io/archlinux/archlinux:base-devel-20261206.0.635158@sha256:c5474462a258e6887683fe34a00c27b5eb3af612a66280879a62802e7c56e075
       options: --privileged --tmpfs /run --security-opt apparmor=unconfined
 
     steps:
