@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     container:
-      image: ghcr.io/archlinux/archlinux:base-devel-20261213.0.638998@sha256:02eef603ff75e8f4001fd034a1e86946d4da41120371e7877aa139b159c28d3f
+      image: ghcr.io/archlinux/archlinux:base-devel-20261216.0.640284@sha256:81ff2ebb83a0ba4590eb24cb26779fec57c7abe892bd41c4fbc621b0f42cbbc7
 
     permissions:
       contents: read
