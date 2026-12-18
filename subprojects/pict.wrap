@@ -5,6 +5,6 @@
 [wrap-git]
 url = https://github.com/microsoft/pict.git
 # renovate-digest: datasource=github-digest depName=microsoft/pict currentValue=main
-revision = ab76c2548f551fcb46314e58653a1bd1172f3a72
+revision = 77dfe5117b8191330f842a21ce8512ed53dde948
 depth = 1
 method = cmake
