@@ -124,8 +124,11 @@ export const REGEX_URL_VOIP = `${DEFS}(?i:h323:|sips?:)${USERPASS}${URL_HOST}${P
 export const REGEX_EMAIL = `${DEFS}(?i:mailto:)?${USER}@${EMAIL_HOST}`;
 export const REGEX_NEWS_MAN = "(?i:news:|man:|info:)[-[:alnum:]\\Q^_{|}~!\"#$%&'()*+,./;:=?`\\E]+";
 
+/* Don't match inside URLs without a scheme, e.g. "www.example.com/?file=/etc/passwd" */
+const SKIP_HTTP = '(?<![-\\w./])(?i:www|ftp)[-\\w]*\\.[-\\w.]+(?::[0-9]+)?(?:/[^\\s"\'`<>|{}]*)?(*SKIP)(*FAIL)';
+
 /* Plain file paths: "/dir/file" or "~/file", with optional ":line" or ":line:column" suffix.
  * Paths with a single component, e.g. "/help", are skipped: too many false positives. */
 const FILE_PATH_CHAR = '[^\\s/\\\\"\'`<>|()\\[\\]{}*?:\\x{2500}-\\x{259f}]';
 const FILE_PATH_SEGMENT = `(?:${FILE_PATH_CHAR}|\\(${FILE_PATH_CHAR}*\\)|\\[${FILE_PATH_CHAR}*\\])+`;
-export const REGEX_FILE_PATH = `(?<![-\\w./~:@%+*)}\\x{2026}])(?:~|/${FILE_PATH_SEGMENT})(?:/${FILE_PATH_SEGMENT})+/?(?<![.!,;])(?::[0-9]+){0,2}`;
+export const REGEX_FILE_PATH = `${SKIP_HTTP}|(?<![-\\w./~:@%+*)}\\x{2026}])(?:~|/${FILE_PATH_SEGMENT})(?:/${FILE_PATH_SEGMENT})+/?(?<![.!,;])(?::[0-9]+){0,2}`;
