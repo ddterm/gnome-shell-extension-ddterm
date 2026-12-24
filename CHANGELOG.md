@@ -18,6 +18,8 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ### Added
 
+- Optional detection of plain file paths (`/dir/file`, `~/file`).
+
 ### Changed
 
 ### Removed
