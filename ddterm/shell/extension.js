@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2020 Aleksandr Mezin <mezin.alexander@gmail.com>
+// SPDX-FileCopyrightText: 2026 Frederyco Miguel
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Gio from 'gi://Gio';
@@ -141,6 +143,32 @@ function create_panel_icon(settings, window_matcher, app_control, icon, gettext_
     panel_icon.active = window_matcher.current_window !== null;
 
     return panel_icon;
+}
+
+function bind_panel_scroll(settings, window_matcher, app_control, rollback) {
+    const handler = Main.panel.connect('scroll-event', (actor, event) => {
+        if (!settings.get_boolean('panel-scroll-toggle'))
+            return Clutter.EVENT_PROPAGATE;
+
+        const direction = event.get_scroll_direction();
+        const visible = window_matcher.current_window !== null;
+        let promise = null;
+
+        if (direction === Clutter.ScrollDirection.DOWN && !visible)
+            promise = app_control.activate(false);
+        else if (direction === Clutter.ScrollDirection.UP && visible)
+            promise = app_control.hide(false);
+        else
+            return Clutter.EVENT_PROPAGATE;
+
+        promise.catch(e => logError(e, 'Failed to toggle ddterm by scrolling on the panel'));
+
+        return Clutter.EVENT_STOP;
+    });
+
+    rollback.push(() => {
+        Main.panel.disconnect(handler);
+    });
 }
 
 async function install(extension, rollback) {
@@ -427,6 +455,13 @@ class EnabledExtension {
 
         bind_keys(
             this.settings,
+            this.app_control,
+            rollback
+        );
+
+        bind_panel_scroll(
+            this.settings,
+            this.window_matcher,
             this.app_control,
             rollback
         );

@@ -168,6 +168,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <key name="panel-icon-type" enum="org.gnome.shell.extensions.ddterm.PanelIconType">
       <default>'toggle-and-menu-button'</default>
     </key>
+    <key name="panel-scroll-toggle" type="b">
+      <default>false</default>
+    </key>
     <key name="theme-variant" enum="org.gnome.shell.extensions.ddterm.ThemeVariant">
       <default>'system'</default>
     </key>

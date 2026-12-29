@@ -29,5 +29,10 @@ export class PanelIconGroup extends PreferencesGroup {
                 'toggle-and-menu-button': this.gettext('Toggle button and popup menu'),
             },
         });
+
+        this.add_switch_row({
+            key: 'panel-scroll-toggle',
+            title: this.gettext('Show/Hide by Scrolling on the Top Bar'),
+        });
     }
 }
