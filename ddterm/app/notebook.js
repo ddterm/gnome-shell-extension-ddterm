@@ -193,6 +193,8 @@ export class Notebook extends Gtk.Box {
     }
 
     #page_disconnect;
+    #root;
+    #keys_handler;
 
     vfunc_get_preferred_width() {
         const [minimum, natural] = super.vfunc_get_preferred_width();
@@ -592,18 +594,18 @@ export class Notebook extends Gtk.Box {
     #update_root() {
         const root = this.get_toplevel();
 
-        if (root === this._root)
+        if (root === this.#root)
             return;
 
-        if (this._keys_handler) {
-            this._root.disconnect(this._keys_handler);
-            this._keys_handler = null;
+        if (this.#keys_handler) {
+            this.#root.disconnect(this.#keys_handler);
+            this.#keys_handler = null;
         }
 
-        this._root = root;
+        this.#root = root;
 
         if (root instanceof Gtk.Window) {
-            this._keys_handler =
+            this.#keys_handler =
                 root.connect('keys-changed', this.#update_tab_switch_accels.bind(this));
         }
 
