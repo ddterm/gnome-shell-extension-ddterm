@@ -164,6 +164,11 @@ export class TextGroup extends PreferencesGroup {
             title: this.gettext('Detect "news:", "man:" URLs'),
         });
 
+        url_detect_expander.add_switch_row({
+            key: 'detect-urls-file-path',
+            title: this.gettext('Detect File Paths'),
+        });
+
         this.add_switch_row({
             key: 'copy-on-selection',
             title: this.gettext('Copy On Selection'),

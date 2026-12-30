@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2023 Aleksandr Mezin <mezin.alexander@gmail.com>
 // SPDX-FileContributor: Jing Yen Loh
 // SPDX-FileContributor: Mike Lei
+// SPDX-FileContributor: Sergei Solo
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -21,6 +22,7 @@ import {
     REGEX_URL_VOIP,
     REGEX_EMAIL,
     REGEX_NEWS_MAN,
+    REGEX_FILE_PATH,
 } from './urldetect_patterns.js';
 
 export function WEXITSTATUS(status) {
@@ -35,12 +37,29 @@ export function WIFEXITED(status) {
     return WTERMSIG(status) === 0;
 }
 
+function file_path_to_uri(text) {
+    for (const candidate of [text, text.replace(/(:[0-9]+){1,2}$/, '')]) {
+        const path = candidate.replace(/^~(?=\/)/, () => GLib.get_home_dir());
+
+        if (GLib.file_test(path, GLib.FileTest.EXISTS))
+            return GLib.filename_to_uri(path, null);
+    }
+
+    return null;
+}
+
 export const URL_REGEX = {
     'detect-urls-as-is': {
         regex: regex_for_match(REGEX_URL_AS_IS),
     },
     'detect-urls-file': {
         regex: regex_for_match(REGEX_URL_FILE),
+    },
+    /* Must precede HTTP and e-mail: they match inside paths like /var/www/file,
+     * and the first registered pattern wins. */
+    'detect-urls-file-path': {
+        regex: regex_for_match(REGEX_FILE_PATH),
+        to_uri: file_path_to_uri,
     },
     'detect-urls-http': {
         regex: regex_for_match(REGEX_URL_HTTP),
@@ -406,7 +425,7 @@ class TerminalBase extends Vte.Terminal {
     #has_selection = false;
     #clicked_filename = null;
     #clicked_hyperlink = null;
-    #url_prefix;
+    #url_patterns;
     #gdk_atom_primary = null;
     #foreground_from_style = false;
     #background_from_style = false;
@@ -447,7 +466,7 @@ class TerminalBase extends Vte.Terminal {
 
         this.#gdk_atom_primary = Gdk.Atom.intern('PRIMARY', true);
 
-        this.#url_prefix = new Map();
+        this.#url_patterns = new Map();
 
         this.connect('notify::url-detect-patterns', this.#setup_url_detect.bind(this));
         this.#setup_url_detect();
@@ -714,13 +733,19 @@ class TerminalBase extends Vte.Terminal {
         if (!clicked_hyperlink) {
             const [url, tag] = this.match_check_event(event);
 
-            if (url && tag !== null && this.#url_prefix.has(tag)) {
-                const prefix = this.#url_prefix.get(tag);
+            if (url && tag !== null && this.#url_patterns.has(tag)) {
+                const { prefix, to_uri } = this.#url_patterns.get(tag);
 
-                if (prefix && !url.toLowerCase().startsWith(prefix))
+                if (to_uri) {
+                    /* Accesses the filesystem, so skip it for plain left clicks */
+                    if ((state & Gdk.ModifierType.CONTROL_MASK) ||
+                        gesture.get_current_button() !== Gdk.BUTTON_PRIMARY)
+                        clicked_hyperlink = to_uri(url);
+                } else if (prefix && !url.toLowerCase().startsWith(prefix)) {
                     clicked_hyperlink = prefix + url;
-                else
+                } else {
                     clicked_hyperlink = url;
+                }
             }
         }
 
@@ -765,18 +790,18 @@ class TerminalBase extends Vte.Terminal {
     }
 
     #setup_url_detect() {
-        for (const tag of this.#url_prefix.keys())
+        for (const tag of this.#url_patterns.keys())
             this.match_remove(tag);
 
-        this.#url_prefix.clear();
+        this.#url_patterns.clear();
 
-        for (const [key, { regex, prefix }] of Object.entries(URL_REGEX)) {
+        for (const [key, { regex, ...pattern }] of Object.entries(URL_REGEX)) {
             if (!this.url_detect_patterns?.includes(key))
                 continue;
 
             const tag = this.match_add_regex(regex, 0);
             this.match_set_cursor_name(tag, 'pointer');
-            this.#url_prefix.set(tag, prefix);
+            this.#url_patterns.set(tag, pattern);
         }
     }
 
