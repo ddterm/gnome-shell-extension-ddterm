@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ### Added
 
+- Option to show ddterm by scrolling down on the top bar, and hide it by
+scrolling up (disabled by default).
+
 ### Changed
 
 ### Removed
