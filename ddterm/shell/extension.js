@@ -151,12 +151,15 @@ function bind_panel_scroll(settings, window_matcher, app_control, rollback) {
             return Clutter.EVENT_PROPAGATE;
 
         const direction = event.get_scroll_direction();
-        const visible = window_matcher.current_window !== null;
+        const window = window_matcher.current_window;
         let promise = null;
 
-        if (direction === Clutter.ScrollDirection.DOWN && !visible)
+        // A window left on another workspace exists but isn't focused:
+        // scrolling down still has to bring it up.
+        if (direction === Clutter.ScrollDirection.DOWN &&
+            (!window || window !== global.display.focus_window))
             promise = app_control.activate(false);
-        else if (direction === Clutter.ScrollDirection.UP && visible)
+        else if (direction === Clutter.ScrollDirection.UP && window)
             promise = app_control.hide(false);
         else
             return Clutter.EVENT_PROPAGATE;
