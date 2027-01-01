@@ -2,6 +2,7 @@
 
 <!--
 SPDX-FileCopyrightText: 2026 Aleksandr Mezin <mezin.alexander@gmail.com>
+SPDX-FileCopyrightText: 2026 Saeed Padari
 
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
@@ -75,6 +76,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
             <attribute name="label" translatable="yes">Move Tab to Other Pane</attribute>
             <attribute name="action">page.move-to-other-pane</attribute>
           </item>
+          <item>
+            <attribute name="label" translatable="yes">Synchronize Input</attribute>
+            <attribute name="action">win.synchronize-input</attribute>
+          </item>
         </section>
       </submenu>
     </section>
@@ -109,6 +114,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
       <attribute name="label" translatable="yes">Split Vertically</attribute>
       <attribute name="action">notebook.split-layout</attribute>
       <attribute name="target">vertical-split</attribute>
+    </item>
+    <item>
+      <attribute name="label" translatable="yes">Synchronize Input</attribute>
+      <attribute name="action">win.synchronize-input</attribute>
     </item>
   </menu>
 

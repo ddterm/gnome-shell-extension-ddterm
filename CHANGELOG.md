@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ### Added
 
+- **Sync Input** mirrors typing and pastes between the two visible panes.
+  Switching tabs or changing the layout turns synchronization off.
+
 ### Changed
 
 ### Removed

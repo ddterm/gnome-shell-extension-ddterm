@@ -1,5 +1,6 @@
 // SPDX-FileCopyrightText: 2020 Aleksandr Mezin <mezin.alexander@gmail.com>
 // SPDX-FileCopyrightText: 2026 spi
+// SPDX-FileCopyrightText: 2026 Saeed Padari
 // SPDX-FileContributor: Juan M. Cruz-Martinez
 // SPDX-FileContributor: Jackson Goode
 // SPDX-FileContributor: Finn van Riper
@@ -123,6 +124,7 @@ export class AppWindow extends Gtk.ApplicationWindow {
     ];
 
     static [Gtk.internalChildren] = [
+        'sync_button',
         'resize_box_north',
         'drag_gesture_north',
         'spacer_north',
@@ -324,6 +326,8 @@ export class AppWindow extends Gtk.ApplicationWindow {
         );
         this.add_action(focus_other_pane_action);
 
+        this.#setup_synchronize_input();
+
         for (const notebook of [this.notebook1, this.notebook2]) {
             this.bind_property(
                 'terminal-settings',
@@ -396,6 +400,73 @@ export class AppWindow extends Gtk.ApplicationWindow {
         }) : null;
 
         this.notify('hide-on-close');
+    }
+
+    #setup_synchronize_input() {
+        const action = Gio.SimpleAction.new_stateful(
+            'synchronize-input', null, GLib.Variant.new_boolean(false)
+        );
+        this.bind_property('is-split', action, 'enabled', GObject.BindingFlags.SYNC_CREATE);
+        this.add_action(action);
+
+        const handlers = [];
+        const stop = () => {
+            if (!handlers.length)
+                return;
+
+            for (const [object, id] of handlers)
+                object.disconnect(id);
+
+            handlers.length = 0;
+            action.set_state(GLib.Variant.new_boolean(false));
+        };
+
+        for (const notebook of [this.notebook1, this.notebook2])
+            notebook.connect('notify::current-child', stop);
+
+        this.connect('notify::split-layout', stop);
+        this.connect('destroy', stop);
+        action.connect('change-state', (_, state) => {
+            if (!state.unpack()) {
+                stop();
+                return;
+            }
+
+            if (!this.is_split || handlers.length)
+                return;
+
+            const panes = [this.notebook1, this.notebook2];
+            if (panes.some(pane => !pane.current_child?.terminal.child_pid))
+                return;
+
+            const terminals = panes.map(pane => pane.current_child.terminal);
+            const forward = this.#forward_input.bind(this, terminals);
+            for (const terminal of terminals) {
+                handlers.push([terminal, terminal.connect('commit', forward)]);
+                handlers.push([terminal, terminal.connect('child-exited', stop)]);
+            }
+
+            action.set_state(state);
+        });
+    }
+
+    #forward_input(terminals, source, text, length) {
+        // feed_child() also emits commit. Only forward from the focused pane.
+        if (source !== this.get_focus())
+            return;
+
+        // Do not broadcast VTE's own replies, focus reports or mouse sequences.
+        // Escape sequences from keys and bracketed paste are user input.
+        if (text.startsWith('\x1b') && !text.startsWith('\x1b[200~') &&
+            Gtk.get_current_event()?.get_event_type() !== Gdk.EventType.KEY_PRESS)
+            return;
+
+        // The signal's string is NUL-terminated, including for Ctrl+Space.
+        const input = text === '' ? new Uint8Array(length) : text;
+        for (const destination of terminals) {
+            if (destination !== source && destination.input_enabled)
+                destination.feed_child(input);
+        }
     }
 
     #setup_size_sync() {

@@ -8,6 +8,7 @@ SPDX-FileContributor: Juan M. Cruz-Martinez
 SPDX-FileContributor: Jackson Goode
 SPDX-FileContributor: Mike Lei
 SPDX-FileContributor: Magnia
+SPDX-FileContributor: Saeed Padari
 
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
@@ -480,6 +481,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
       <default><![CDATA[[]]]></default>
     </key>
     <key name="shortcut-focus-other-pane" type="as">
+      <default><![CDATA[[]]]></default>
+    </key>
+    <key name="shortcut-synchronize-input" type="as">
       <default><![CDATA[[]]]></default>
     </key>
     <key name="shortcut-move-tab-to-other-pane" type="as">

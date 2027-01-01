@@ -1,4 +1,5 @@
 # SPDX-FileCopyrightText: 2024 Aleksandr Mezin <mezin.alexander@gmail.com>
+# SPDX-FileCopyrightText: 2026 Saeed Padari
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -172,6 +173,90 @@ class TestApp(fixtures.GnomeSessionWaylandFixtures):
     @classmethod
     def launcher_path(cls, extension_path):
         return extension_path / 'bin' / 'com.github.amezin.ddterm'
+
+    @pytest.mark.usefixtures('app_active')
+    @pytest.mark.parametrize('layout', ('horizontal-split', 'vertical-split'))
+    def test_synchronize_input(
+        self, app_debug_dbus_interface, shell_test_hook, process_launcher, launcher_path,
+        dbus_environment, tmp_path, layout,
+    ):
+        app = app_debug_dbus_interface
+        state = 'this.window.lookup_action("synchronize-input").state.unpack()'
+        assert not app.Eval('this.window.get_action_enabled("synchronize-input")')
+
+        # Record the actual bytes received by each PTY, independently of shell settings.
+        hidden, first, second = (tmp_path / name for name in ('hidden', 'a', 'b'))
+        deadline = glibutil.Deadline(dbusutil.DEFAULT_LONG_TIMEOUT_MS)
+
+        def record(path):
+            process_launcher.run(
+                str(launcher_path), '--', 'sh', '-c', 'stty raw -echo && exec cat > "$1"',
+                'sh', str(path), env=dbus_environment,
+            )
+            while not path.exists():
+                app.WaitFrame(timeout=deadline.check_remaining_ms())
+
+        record(hidden)
+        record(first)
+        record(second)
+        app.ActivateAction(f'page.split-layout::{layout}')
+        try:
+            assert not app.Eval(state)
+            app.Eval('this.window.notebook1.grab_focus()')
+            app.WaitFrame()
+            assert app.Eval('this.window._sync_button.get_mapped()')
+            app.Eval('this.window._sync_button.clicked()')
+            assert app.Eval(state)
+            app.WaitFrame()
+            shell_test_hook.key_down(0xffe3)  # Left Control
+            try:
+                shell_test_hook.key_down(ord('c'))
+                shell_test_hook.key_up(ord('c'))
+            finally:
+                shell_test_hook.key_up(0xffe3)
+
+            for key in (ord('x'), 0xff51, 0xff0d):  # x, Left, Return
+                shell_test_hook.key_down(key)
+                shell_test_hook.key_up(key)
+
+            while not first.read_bytes().endswith(b'\r'):
+                app.WaitFrame(timeout=deadline.check_remaining_ms())
+
+            # An automatic cursor-position reply must stay in its originating PTY.
+            app.Eval(r'this.window.get_focus().feed("\x1b[6n")')
+            while not first.read_bytes().endswith(b'R'):
+                app.WaitFrame(timeout=deadline.check_remaining_ms())
+
+            app.ActivateAction('win.focus-other-pane')
+            app.Eval('this.window.get_focus().paste_text("é")')
+            app.Eval('this.window._sync_button.clicked()')
+            assert not app.Eval(state)
+            app.Eval('this.window.get_focus().feed_child("z")')
+            while not first.read_bytes().endswith('é'.encode()):
+                app.WaitFrame(timeout=deadline.check_remaining_ms())
+            while not second.read_bytes().endswith(b'z'):
+                app.WaitFrame(timeout=deadline.check_remaining_ms())
+
+            expected = b'\x03x\x1b[D\r'
+            assert first.read_bytes() == expected + '\x1b[1;1Ré'.encode()
+            assert second.read_bytes() == expected + 'éz'.encode()
+            assert hidden.read_bytes() == b''
+
+            app.ActivateAction('win.synchronize-input')
+            app.ActivateAction('win.focus-other-pane')
+            app.ActivateAction('notebook.prev-tab')
+            assert not app.Eval(state)
+            app.ActivateAction('notebook.next-tab')
+            app.ActivateAction('win.synchronize-input')
+            assert app.Eval(state)
+        finally:
+            app.Eval('this.window.notebook2.grab_focus()')
+            app.ActivateAction('page.split-layout::no-split')
+            for _ in range(3):
+                app.ActivateAction('page.close')
+
+        assert not app.Eval(state)
+        assert app.Eval('this.NumTabs') == 1
 
     @pytest.mark.usefixtures('window_above', 'hide_when_focus_lost', 'hide', 'app_active')
     @pytest.mark.parametrize('window_above', (True, False), indirect=True)
