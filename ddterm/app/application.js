@@ -3,6 +3,7 @@
 // SPDX-FileContributor: Juan M. Cruz-Martinez
 // SPDX-FileContributor: Jackson Goode
 // SPDX-FileContributor: Samuel Bachmann
+// SPDX-FileContributor: Saeed Padari
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -484,6 +485,7 @@ export class Application extends Gtk.Application {
             'shortcut-font-scale-decrease': 'terminal.font-scale-decrease',
             'shortcut-font-scale-reset': 'terminal.font-scale-reset',
             'shortcut-focus-other-pane': 'win.focus-other-pane',
+            'shortcut-synchronize-input': 'win.synchronize-input',
         };
 
         for (let i = 0; i < 10; i += 1) {

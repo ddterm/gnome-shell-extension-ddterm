@@ -2,6 +2,7 @@
 // SPDX-FileContributor: Mohammad Javad Naderi
 // SPDX-FileContributor: Juan M. Cruz-Martinez
 // SPDX-FileContributor: Jackson Goode
+// SPDX-FileContributor: Saeed Padari
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -678,6 +679,11 @@ export class ApplicationShortcutGroup extends ShortcutGroup {
         this.add_shortcut_row({
             key: 'shortcut-focus-other-pane',
             title: this.gettext('Move Keyboard Focus to Other Split Pane'),
+        });
+
+        this.add_shortcut_row({
+            key: 'shortcut-synchronize-input',
+            title: this.gettext('Synchronize Input'),
         });
 
         this.add_shortcut_row({

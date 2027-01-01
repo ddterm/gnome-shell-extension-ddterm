@@ -3,6 +3,7 @@
 <!--
 SPDX-FileCopyrightText: 2026 Aleksandr Mezin <mezin.alexander@gmail.com>
 SPDX-FileCopyrightText: 2026 spi
+SPDX-FileCopyrightText: 2026 Saeed Padari
 
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
@@ -22,6 +23,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
             <property name="visible">True</property>
             <property name="hexpand">True</property>
             <property name="vexpand">True</property>
+            <child>
+              <object class="GtkToggleButton" id="sync_button">
+                <property name="visible" bind-source="DDTermAppWindow" bind-property="is-split" bind-flags="sync-create"/>
+                <property name="halign">end</property>
+                <property name="focus-on-click">False</property>
+                <property name="action-name">win.synchronize-input</property>
+                <property name="image">sync_icon</property>
+                <property name="always-show-image">True</property>
+                <property name="label" translatable="yes">Sync Input</property>
+              </object>
+              <packing>
+                <property name="left-attach">1</property>
+                <property name="top-attach">1</property>
+              </packing>
+            </child>
             <child>
               <object class="GtkPaned" id="paned">
                 <property name="visible">True</property>
@@ -65,7 +81,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
               </object>
               <packing>
                 <property name="left-attach">1</property>
-                <property name="top-attach">1</property>
+                <property name="top-attach">2</property>
               </packing>
             </child>
             <child>
@@ -107,7 +123,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
               </object>
               <packing>
                 <property name="left-attach">1</property>
-                <property name="top-attach">2</property>
+                <property name="top-attach">3</property>
               </packing>
             </child>
             <child>
@@ -129,6 +145,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
               <packing>
                 <property name="left-attach">0</property>
                 <property name="top-attach">1</property>
+                <property name="height">2</property>
               </packing>
             </child>
             <child>
@@ -150,6 +167,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
               <packing>
                 <property name="left-attach">2</property>
                 <property name="top-attach">1</property>
+                <property name="height">2</property>
               </packing>
             </child>
           </object>
@@ -213,6 +231,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
       </object>
     </child>
   </template>
+
+  <object class="GtkImage" id="sync_icon">
+    <property name="visible">True</property>
+    <property name="icon-name">insert-link-symbolic</property>
+  </object>
 
   <object class="GtkGestureSingle" id="drag_gesture_north">
     <property name="widget">resize_box_north</property>

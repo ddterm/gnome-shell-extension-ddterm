@@ -7,6 +7,7 @@ ddterm/app/application.js
 ddterm/app/init.js
 ddterm/app/tablabel.js
 ddterm/app/terminalpage.js
+ddterm/app/ui/appwindow.ui
 ddterm/app/ui/closedialog.ui
 ddterm/app/ui/notebook.ui
 ddterm/app/ui/search.ui

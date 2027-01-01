@@ -2,6 +2,7 @@
 
 <!--
 SPDX-FileCopyrightText: 2026 Aleksandr Mezin <mezin.alexander@gmail.com>
+SPDX-FileContributor: Saeed Padari
 
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
@@ -129,6 +130,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
           <item>
             <attribute name="label" translatable="yes">Move Tab to Other Pane</attribute>
             <attribute name="action">page.move-to-other-pane</attribute>
+          </item>
+          <item>
+            <attribute name="label" translatable="yes">Synchronize Input</attribute>
+            <attribute name="action">win.synchronize-input</attribute>
           </item>
         </section>
       </submenu>
